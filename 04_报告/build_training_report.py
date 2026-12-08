@@ -177,26 +177,34 @@ def center_line(text, size=12, bold=False):
 
 
 def h1(text):
-    p = doc.add_paragraph()
+    p = doc.add_paragraph(style="Heading 1")
     p.paragraph_format.space_before = Pt(12)
     p.paragraph_format.space_after = Pt(6)
+    p.paragraph_format.first_line_indent = Pt(0)
     p.paragraph_format.keep_with_next = True
-    run_fmt(p.add_run(text), east="黑体", size=14, bold=True)
+    r = p.add_run(text)
+    run_fmt(r, east="黑体", size=14, bold=True)
+    r.font.color.rgb = RGBColor(0, 0, 0)
 
 
 def h2(text):
-    p = doc.add_paragraph()
+    p = doc.add_paragraph(style="Heading 2")
     p.paragraph_format.space_before = Pt(8)
     p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.first_line_indent = Pt(0)
     p.paragraph_format.keep_with_next = True
-    run_fmt(p.add_run(text), east="仿宋", size=12, bold=True)
+    r = p.add_run(text)
+    run_fmt(r, east="仿宋", size=12, bold=True)
+    r.font.color.rgb = RGBColor(0, 0, 0)
 
 
 def h3(text):
-    p = doc.add_paragraph()
+    p = doc.add_paragraph(style="Heading 3")
     p.paragraph_format.space_before = Pt(6)
     p.paragraph_format.keep_with_next = True
-    run_fmt(p.add_run(text), east="仿宋", size=12, bold=True)
+    r = p.add_run(text)
+    run_fmt(r, east="仿宋", size=12, bold=True)
+    r.font.color.rgb = RGBColor(0, 0, 0)
     p.paragraph_format.first_line_indent = Pt(24)
 
 
@@ -315,7 +323,7 @@ field("姓　　名：", "　毕鑫宇　　")
 field("年　　级：", "　24 级　　　")
 field("专业班级：", "24 级电商（商务智能方向）班")
 field("学　　号：", "　202471002　")
-field("指导教师：", "")
+field("指导教师：", "　孙智广　　")
 
 # 评分标准表
 p = doc.add_paragraph()
@@ -367,6 +375,32 @@ run_fmt(pr.add_run("如有大段抄袭或雷同文章均为不合格"), east="�
 p = doc.add_paragraph()
 p.paragraph_format.space_before = Pt(4)
 run_fmt(p.add_run("注:评分标准和各项标准满分仅供教师参考"), east="宋体", size=10.5)
+
+doc.add_page_break()
+
+# ---------------- 目录 ----------------
+p = doc.add_paragraph()
+p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+p.paragraph_format.space_before = Pt(6)
+p.paragraph_format.space_after = Pt(16)
+r = p.add_run("目　　录")
+run_fmt(r, east="黑体", size=20, bold=True)
+
+p = doc.add_paragraph()
+r = p.add_run()
+fld_begin = OxmlElement("w:fldChar")
+fld_begin.set(qn("w:fldCharType"), "begin")
+instr = OxmlElement("w:instrText")
+instr.set(qn("xml:space"), "preserve")
+instr.text = 'TOC \\o "1-3" \\h \\z \\u'
+fld_sep = OxmlElement("w:fldChar")
+fld_sep.set(qn("w:fldCharType"), "separate")
+fld_txt = OxmlElement("w:t")
+fld_txt.text = "目录将在打开文档时自动生成（如未显示，按 Ctrl+A 后 F9 更新）"
+fld_end = OxmlElement("w:fldChar")
+fld_end.set(qn("w:fldCharType"), "end")
+for el in (fld_begin, instr, fld_sep, fld_txt, fld_end):
+    r._r.append(el)
 
 doc.add_page_break()
 
@@ -753,7 +787,44 @@ for s in SENSE:
     body(s)
 print("感想字数：", sum(len(s) for s in SENSE))
 
-out_docx = OUT / "202471002-毕鑫宇-题目G-实训报告.docx"
+# ==================== 附录 ====================
+h1("附录  交付清单与复现方式")
+h2("（一）交付文件清单")
+table(["目录 / 文件", "内容说明"],
+      [["01_数据/90_原始数据", "五张原始表只读副本，保证结果可回溯"],
+       ["01_数据/清洗后数据", "清洗结果，含 is_stockout 标记与异码合并后数据"],
+       ["01_数据/清洗脚本", "01_clean.py，主键、关联与汇率覆盖校验及清洗"],
+       ["02_分析/指标口径卡.csv", "8 个核心指标的定义、公式与口径要点"],
+       ["02_分析/口径决策卡.csv", "4 项口径决策的备选方案与量化影响"],
+       ["02_分析/计算脚本", "02_metrics / 03_lifecycle / 04_change / 05_charts"],
+       ["02_分析/中间结果", "汇总表、评分卡、生命周期表、敏感性表与 charts/（6 图）"],
+       ["03_应用/选品看板.html", "单文件看板，双击打开，四类筛选联动"],
+       ["04_报告", "分析报告、实训报告、一页纸摘要（docx + pdf）与代码截图"],
+       ["05_演示", "演示视频脚本（6 个分镜）"],
+       ["06_过程", "决策日志、变更响应、洞察记录、假设检验表、结论稳定性表、"
+                   "AI 纠错记录、手算稿、对账表、平台采集记录、答辩记录"]],
+      "附表1  交付文件清单", widths=[5.6, 9.8], font=9.5)
+h2("（二）复现方式")
+body("环境要求：Python 3.9 及以上，安装 pandas、numpy、matplotlib、openpyxl、python-docx。"
+     "在仓库根目录依次执行下列命令即可从原始数据完整复现全部结果；脚本均使用相对路径定位仓库根目录，"
+     "清空中间结果后重跑与首次运行结果一致。")
+for cmd in ["python 01_数据/清洗脚本/01_clean.py",
+            "python 02_分析/计算脚本/02_metrics.py",
+            "python 02_分析/计算脚本/03_lifecycle.py",
+            "python 02_分析/计算脚本/04_change.py",
+            "python 02_分析/计算脚本/05_charts.py",
+            "python 03_应用/build_dashboard.py"]:
+    item(cmd, 11, 36)
+body("看板无需安装环境，直接用浏览器打开 03_应用/选品看板.html 即可交互；报告与摘要由 04_报告 下的 "
+     "build_report.py、build_summary.py、build_training_report.py 生成 docx，再用 Word 另存为 PDF。"
+     "全部源码已发布至 GitHub，仓库地址见根目录 README.md。")
+h2("（三）数据与合规说明")
+body("本项目仅使用题目发放的模拟数据。平台采集只访问无需登录的公开商品页面，仅记录价格、评分、评分数与页面链接，"
+     "不采集受版权保护的内容，不记录任何个人信息。所有结论均指向具体数据切片，未以行业经验替代数据证据。")
+
+import sys
+_name = sys.argv[1] if len(sys.argv) > 1 else "202471002-毕鑫宇-题目G-实训报告.docx"
+out_docx = OUT / _name
 doc.save(out_docx)
 print("已生成：", out_docx)
 
