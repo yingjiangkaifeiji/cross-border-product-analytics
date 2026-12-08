@@ -276,16 +276,98 @@ def table(headers, rows, cap=None, widths=None, font=10):
     return t
 
 
-# ---------------- 封面 ----------------
-big_title("题目G：跨境电商选品与商品生命周期分析助手")
-sub_title("——人工智能工具应用实践 期末大作业（实训报告）")
-doc.add_paragraph()
-for line in ["课程名称：人工智能工具应用实践",
-             "专业班级：24级电商（商务智能方向）班",
-             "学    号：202471002",
-             "姓    名：毕鑫宇",
-             "完成日期：2026 年 12 月 8 日"]:
-    center_line(line, 12.5)
+# ---------------- 封面（学校模板样式） ----------------
+p = doc.add_paragraph()
+p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+p.paragraph_format.space_before = Pt(10)
+p.add_run().add_picture(str(OUT / "校徽.png"), width=Cm(9.6))
+
+p = doc.add_paragraph()
+p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+p.paragraph_format.space_before = Pt(18)
+run_fmt(p.add_run("2026— 2027 学年（1）学期"), east="宋体", size=16, bold=False)
+
+p = doc.add_paragraph()
+p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+p.paragraph_format.space_before = Pt(28)
+p.paragraph_format.space_after = Pt(6)
+run_fmt(p.add_run("大作业名称：题目 G  跨境电商选品与商品生命周期分析助手"), east="宋体", size=16, bold=True)
+
+# 填写栏
+def field(label, value):
+    q = doc.add_paragraph()
+    q.paragraph_format.space_before = Pt(14)
+    q.paragraph_format.left_indent = Cm(4.2)
+    r1 = q.add_run(label)
+    run_fmt(r1, east="宋体", size=15)
+    if value:
+        r2 = q.add_run(value)
+        run_fmt(r2, east="宋体", size=15)
+        r2.underline = True
+    else:
+        r3 = q.add_run("＿＿＿＿＿＿＿＿")
+        run_fmt(r3, east="宋体", size=15)
+
+
+p = doc.add_paragraph()
+p.paragraph_format.space_before = Pt(24)
+field("姓　　名：", "　毕鑫宇　　")
+field("年　　级：", "　24 级　　　")
+field("专业班级：", "24 级电商（商务智能方向）班")
+field("学　　号：", "　202471002　")
+field("指导教师：", "")
+
+# 评分标准表
+p = doc.add_paragraph()
+p.paragraph_format.space_before = Pt(26)
+t = doc.add_table(rows=8, cols=4)
+t.style = "Table Grid"
+t.alignment = WD_TABLE_ALIGNMENT.CENTER
+t.autofit = False
+COVER_W = [6.0, 3.2, 3.2, 3.0]
+for row in t.rows:
+    for i, w in enumerate(COVER_W):
+        row.cells[i].width = Cm(w)
+
+head = ["评分标准", "各项标准满分", "学生得分", "总分"]
+for i, htxt in enumerate(head):
+    pr = t.rows[0].cells[i].paragraphs[0]
+    pr.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    run_fmt(pr.add_run(htxt), east="宋体", size=10.5)
+
+STD = [("数据/文档预处理", "15"), ("规则/口径设计", "15"), ("应用实现与调优", "25"),
+       ("评测与分析", "20"), ("报告结构与表达", "15"), ("创新性与业务价值", "10")]
+for i, (name, score) in enumerate(STD, start=1):
+    pr = t.rows[i].cells[0].paragraphs[0]
+    pr.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    run_fmt(pr.add_run(name), east="宋体", size=10.5)
+    pr = t.rows[i].cells[1].paragraphs[0]
+    pr.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    run_fmt(pr.add_run(score), east="宋体", size=10.5)
+    for c in (2, 3):
+        pr = t.rows[i].cells[c].paragraphs[0]
+        pr.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        run_fmt(pr.add_run(""), east="宋体", size=10.5)
+
+# 总分列纵向合并（第 1—6 行）
+t.cell(1, 3).merge(t.cell(6, 3))
+pr = t.cell(1, 3).paragraphs[0]
+pr.alignment = WD_ALIGN_PARAGRAPH.CENTER
+run_fmt(pr.add_run(""), east="宋体", size=10.5)
+
+# 备注行
+pr = t.rows[7].cells[0].paragraphs[0]
+pr.alignment = WD_ALIGN_PARAGRAPH.CENTER
+run_fmt(pr.add_run("备注"), east="宋体", size=10.5)
+t.cell(7, 1).merge(t.cell(7, 3))
+pr = t.cell(7, 1).paragraphs[0]
+pr.alignment = WD_ALIGN_PARAGRAPH.CENTER
+run_fmt(pr.add_run("如有大段抄袭或雷同文章均为不合格"), east="宋体", size=10.5)
+
+p = doc.add_paragraph()
+p.paragraph_format.space_before = Pt(4)
+run_fmt(p.add_run("注:评分标准和各项标准满分仅供教师参考"), east="宋体", size=10.5)
+
 doc.add_page_break()
 
 # ==================== 一、总体介绍 ====================
